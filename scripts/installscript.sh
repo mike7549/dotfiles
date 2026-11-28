@@ -56,7 +56,9 @@ devtools=(
     nodejs
     npm
     pnpm
-    godot
+    godot-mono
+	dotnet-sdk
+	dotnet-runtime
 )
 
 function install_yay {
