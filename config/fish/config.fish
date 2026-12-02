@@ -178,6 +178,47 @@ function adb_connect_mdns
     return 1
 end
 
+function power_timer 
+	set -l usage "Usage: power_time <time> [suspend|hiberante|poweroff] e.g. power_timer 15m hibernate"
+	if test (count $argv) -lt 1 -o (count $argv) -gt 2; or not string match -qr '^\d+[smh]?$' -- $argv[1]
+		echo $usage >&2
+		return 1
+	end
+
+	set -l action suspend
+	if set -q argv[2]
+		set action $argv[2]
+	end
+	if not contains -- $action suspend hibernate poweroff
+		echo "Unknown action '$action'" >&2
+		echo $usage >&2
+		return 1
+	end
+
+	set -l num (string match -r '^\d+' -- $argv[1])
+	set -l secs $num
+	switch $argv[1]
+		case '*h'
+			set secs (math "$num * 3600")
+		case '*m'
+			set secs (math "$num * 60")
+	end
+
+	set -l end_time (math (date +%s) + $secs)
+	set -l remaining $secs
+	while test $remaining -gt 0
+		set -l h (math "floor($remaining / 3600)")
+		set -l m (math "floor($remaining % 3600 / 60)")
+		set -l s (math "$remaining % 60")
+		printf '\r%s in %02d:%02d:%02d (Ctrl+C to cancel) ' $action $h $m $s
+		sleep 1
+		set remaining (math $end_time - (date +%s))
+	end
+
+	printf '\r%s now...%-30s\n' $action ''
+	systemctl $action
+end
+
 function win_reboot
     set -l entry (efibootmgr | string match -r '^Boot[0-9A-Fa-f]{4}\*? .*Windows Boot Manager.*')
     if test -z "$entry"
