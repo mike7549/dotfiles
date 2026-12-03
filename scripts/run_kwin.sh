@@ -18,8 +18,16 @@ unset LD_PRELOAD
 
 printf -v SESSION_CMD '%q ' "$@"
 
+IM_ARGS=()
+if IM_PATH="$(command -v plasma-keyboard 2>/dev/null)"; then
+    IM_ARGS=(--inputmethod "$IM_PATH")
+else
+    echo "plasma-keyboard not found, running without on-screen keyboard" >&2
+fi
+
 exec kwin_wayland \
     --xwayland \
+    "${IM_ARGS[@]}" \
     --no-lockscreen \
     --width "$WIDTH" \
     --height "$HEIGHT" \
