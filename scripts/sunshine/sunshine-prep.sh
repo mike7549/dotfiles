@@ -110,8 +110,16 @@ log "Running: kscreen-doctor ${ARGS[*]}"
 kscreen-doctor "${ARGS[@]}" 2>&1 | tee -a "$LOG_FILE"
 
 if [[ "$HDR" == "true" ]]; then
-    log "HDR requested — enabling HDR on ${DUMMY_OUTPUT}"
-    kscreen-doctor output.$DUMMY_OUTPUT.hdr.enable output.$DUMMY_OUTPUT.wcg.enable
+    COLOR_MODE="enable"
+    MAX_BPC="automatic"
+else
+    COLOR_MODE="disable"
+    MAX_BPC="8"
 fi
+log "Setting HDR/WCG: ${COLOR_MODE}, max bpc: ${MAX_BPC} on ${DUMMY_OUTPUT}"
+kscreen-doctor "output.${DUMMY_OUTPUT}.hdr.${COLOR_MODE}" \
+               "output.${DUMMY_OUTPUT}.wcg.${COLOR_MODE}" \
+               "output.${DUMMY_OUTPUT}.maxbpc.${MAX_BPC}" 2>&1 | tee -a "$LOG_FILE" \
+    || log "WARNING: could not apply colour settings on ${DUMMY_OUTPUT}"
 
 log "Prep complete — streaming on ${DUMMY_OUTPUT} at ${MODE}"

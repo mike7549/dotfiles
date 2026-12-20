@@ -6,7 +6,6 @@ configdir="$HOME/.config"
 function install_sunshine {
     echo -e "\e[1;32m==>\e[0m Installing sunshine"
     yay -S --noconfirm sunshine
-    sudo setcap cap_sys_admin+p $(readlink -f $(which sunshine))
 }
 
 function create_config_dirs {
@@ -18,17 +17,21 @@ function create_symlinks {
     ln -sf $dotdir/config/sunshine/apps.json $configdir/sunshine/apps.json
     ln -sf $dotdir/config/sunshine/sunshine.conf $configdir/sunshine/sunshine.conf
     ln -sf $dotdir/config/sunshine/undo-on-crash.conf $configdir/systemd/user/sunshine.service.d/undo-on-crash.conf
+    ln -sf $dotdir/config/sunshine/sunshine-sleep-watch.service $configdir/systemd/user/sunshine-sleep-watch.service
+    ln -sf $dotdir/scripts/sunshine/sunshine-sleep-watch.sh $configdir/sunshine/sunshine-sleep-watch.sh
 }
 
-function install_hooks {
-    echo -e "\e[1;32m==>\e[0m Setting up sleep and shutdown hook"
-    sudo ln -sf $dotdir/scripts/sunshine/sunshine-sleep-hook.sh /lib/systemd/system-sleep/sunshine-sleep-hook
-    sudo ln -sf $dotdir/scripts/sunshine/sunshine-shutdown-hook.sh /lib/systemd/system-shutdown/sunshine-shutdown-hook
+function remove_old_hooks {
+    # replaced by the sunshine-sleep-watch user service and undo-on-crash.conf
+    sudo rm -f /lib/systemd/system-sleep/sunshine-sleep-hook
+    sudo rm -f /lib/systemd/system-shutdown/sunshine-shutdown-hook
 }
 
 function install_systemd_service {
-    echo -e "\e[1;32m==>\e[0m Enabling sunshine systemd service"
+    echo -e "\e[1;32m==>\e[0m Enabling sunshine systemd services"
+    systemctl --user daemon-reload
     systemctl --user enable --now sunshine
+    systemctl --user enable --now sunshine-sleep-watch
 }
 
 function export_scripts {
@@ -43,6 +46,6 @@ function export_scripts {
 install_sunshine
 create_config_dirs
 create_symlinks
-install_hooks
+remove_old_hooks
 install_systemd_service
 export_scripts
