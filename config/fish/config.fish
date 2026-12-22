@@ -97,15 +97,15 @@ function update_all
 	echo -e "\e[1;32m==>\e[0m Updating Plug Plugins"
 	nvim --headless +'PlugUpdate' +qa >/dev/null 2>&1
 	printf '\n'
-
-    arch-update
-
     if type -q protonplus
         protonplus update all
     else
 		printf '\n'
         echo -e "\e[1;32m==>\e[0m ProtonPlus not installed, skipping"
+        printf '\n'
     end
+
+    arch-update
 end
 
 function create_pyvenv
