@@ -105,6 +105,16 @@ function update_all
         printf '\n'
     end
 
+    # config.fish is symlinked from the dotfiles repo, so find the script from there
+    set -l appimage_script (path resolve ~/.config/fish/config.fish | path dirname)/../../scripts/update_appimages.sh
+    echo -e "\e[1;32m==>\e[0m Updating AppImages"
+    if test -x $appimage_script
+        $appimage_script update
+    else
+        echo "update_appimages.sh not found, skipping"
+    end
+    printf '\n'
+
     arch-update
 end
 
