@@ -122,9 +122,13 @@ function install_gaming {
     if [[ "$confirm" == "yes" ]]; then
         yay -S "${gaming[@]}" --noconfirm --answerclean All --answerdiff All --answeredit All
     fi
-    read -p "Install sunshine? (yes/no): " confirm
+    #read -p "Install sunshine? (yes/no): " confirm
+    #if [[ "$confirm" == "yes" ]]; then
+    #    sh "$dotdir/scripts/sunshine/install-sunshine.sh"
+    #fi
+    read -p "Install moonshine? (yes/no): " confirm
     if [[ "$confirm" == "yes" ]]; then
-        sh "$dotdir/scripts/sunshine/install-sunshine.sh"
+        sh "$dotdir/scripts/moonshine/install-moonshine.sh"
     fi
 }
 

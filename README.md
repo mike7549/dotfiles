@@ -130,7 +130,7 @@ ENABLE_LAYER_MESA_ANTI_LAG=1
 EOF
 ```
 
-#### Allow Sunshine through ufw
+#### Allow Sunshine/Moonshine through ufw
 
 ```bash
 sudo ufw allow from 192.168.50.0/24 to any port 47984,47989,47990,48010 proto tcp
