@@ -1,0 +1,120 @@
+name = "Moonshine"
+address = "0.0.0.0"
+inhibit_sleep = true
+allow_sleep = true
+allow_restart_shutdown = true
+
+[webserver]
+port = 47989
+port_https = 47984
+enable_pairing = true
+certificate = "$HOME/.config/moonshine/cert.pem"
+private_key = "$HOME/.config/moonshine/key.pem"
+
+[stream]
+port = 48010
+timeout = 60
+
+[stream.video]
+port = 47998
+fec_percentage = 20
+encrypt = false
+log_frame_spikes = false
+max_packet_size = 0
+send_buffer_size = 0
+rate_control = "cbr"
+adaptive_bitrate = true
+dynamic_hdr = false
+
+[stream.audio]
+port = 48000
+microphone = true
+microphone_port = 48001
+headphone_surround = false
+
+[stream.control]
+port = 47999
+guest_join = "off"
+guest_permission = "controller"
+owner_away = 7200
+quick_suspend = false
+
+[stream.control.gamepad]
+motion_profile = "dualsense"
+
+[stream.control.gamepad.home_button]
+hold_ms = 0
+rumble_duration_ms = 50
+rumble_intensity = 0.5
+suppress_home = false
+
+[[application]]
+title = "Steam"
+command = [
+    "/usr/bin/steam",
+    "-steamos3",
+    "steam://open/bigpicture",
+]
+launch_timeout_secs = 2
+steam_integration = true
+pre_command = [
+    ["/usr/bin/bash", "-c", "if pgrep -x steam >/dev/null; then /usr/bin/steam -shutdown &>/dev/null; for i in $(seq 1 30); do ! pgrep -x steam >/dev/null && break; sleep 1; done; fi"],
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh off || true"],
+]
+post_command = [
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh on || true"],
+]
+
+[[application]]
+title = "Desktop"
+command = ["/usr/bin/startplasma-wayland"]
+pre_command = [
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh off || true"],
+]
+post_command = [
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh on || true"],
+]
+
+[application.stream_limits]
+max_fps = 60             # the highest frame rate
+max_bitrate_kbps = 20000 # the highest video bitrate
+hdr = false              # always SDR
+
+[[application_scanner]]
+type = "steam"
+library = "$HOME/.local/share/Steam"
+command = [
+    "/usr/bin/steam",
+    "-steamos3",
+    "-bigpicture",
+    "steam://rungameid/{game_id}",
+]
+launch_timeout_secs = 2
+pre_command = [
+    ["/usr/bin/bash", "-c", "if pgrep -x steam >/dev/null; then /usr/bin/steam -shutdown &>/dev/null; for i in $(seq 1 30); do ! pgrep -x steam >/dev/null && break; sleep 1; done; fi"],
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh off || true"],
+]
+post_command = [
+    ["/usr/bin/bash", "-c", "$HOME/dotfiles/scripts/moonshine/moonshine-display.sh on || true"],
+]
+
+[compositor]
+hdr = true
+pool_size = 3
+
+[compositor.keyboard]
+layout = ""
+variant = ""
+model = ""
+
+[ui]
+enabled = true
+port = 47990
+allowed_networks = [
+    "127.0.0.1/32",
+    "::1/128",
+]
+allowed_hosts = []
+streaming = true
+
+[sandbox]
