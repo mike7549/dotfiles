@@ -9,7 +9,8 @@ packages=(
     python
     python-pip
     jdk-openjdk
-    java-runtime-common
+    jq
+	java-runtime-common
     java-environment-common
     direnv
     pyenv
